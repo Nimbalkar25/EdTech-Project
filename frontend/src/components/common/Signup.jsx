@@ -6,6 +6,7 @@ import CommonImage from "./CommonImage";
 import Loader from "./Loader";
 import VerifyMail from "../user/VerifyMail";
 import frame22 from "../../assets/Frame 22.png";
+import instructorImage from "../../assets/instructorLogin.png"
 import { toast } from "react-toastify";
 import { endpoints } from "../../utils/api";
 import { apiConnector } from "../../utils/apiConnector";
@@ -178,28 +179,25 @@ const Signup = () => {
 
   return (
     <div
-      className={`w-full bg-[#000814] font-['Inter'] flex flex-col ${
-        isOtpSent
+      className={`w-full bg-[#000814] font-['Inter'] flex flex-col ${isOtpSent
           ? "min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] items-center justify-center px-4 sm:px-6 md:px-8 py-4 md:py-0 overflow-y-auto md:overflow-y-hidden"
           : "min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)]"
-      }`}
+        }`}
     >
       {loading && <Loader text="Creating your account..." />}
 
       <div
-        className={`mx-auto flex w-full max-w-[1440px] flex-col ${
-          isOtpSent
+        className={`mx-auto flex w-full max-w-[1440px] flex-col ${isOtpSent
             ? "items-center justify-center my-auto"
             : "gap-10 px-4 py-8 sm:px-6 sm:py-10 md:px-10 md:py-12 lg:flex-row lg:items-start lg:justify-between lg:gap-12 lg:px-12 lg:py-16 xl:gap-20 xl:px-20"
-        }`}
+          }`}
       >
         {/* Left Side / Centered Card */}
         <div
-          className={`w-full ${
-            isOtpSent
+          className={`w-full ${isOtpSent
               ? "max-w-[420px] sm:max-w-[480px] mx-auto px-4 sm:px-0"
               : "max-w-[520px] mx-auto lg:mx-0 lg:w-[45%]"
-          }`}
+            }`}
         >
           {isOtpSent ? (
             <VerifyMail
@@ -209,9 +207,12 @@ const Signup = () => {
           ) : (
             <>
               <HeadingSection
-                title="Join the millions learning to code with StudyNotion for free"
-                description="Build skills for today, tomorrow, and beyond."
-                highlight="Education to future-proof your career."
+                title="Join the millions learning to code with Pratik for free"
+                description={role === 'Student' ? 'Build skills for today, tomorrow, and beyond.' : 'Discover your passions,'}
+                highlight={role === 'Student' ? ("Education to future-proof your career.") : (<>
+                  <br />
+                  Be Unstoppable.
+                </>)}
               />
 
               <div className="mt-6">
@@ -396,7 +397,10 @@ const Signup = () => {
         {/* Right Section - Completely hidden when isOtpSent is true */}
         {!isOtpSent && (
           <div className="hidden lg:flex flex-1 items-center justify-center ">
-            <CommonImage image={frame22} />
+            <CommonImage
+              image={role === 'Student' ? frame22 : instructorImage}
+              addCss="xl:bottom-[7%] xl:right-[7%] xl:w-[100%] md:w-[100%] absolute"
+            />
           </div>
         )}
       </div>

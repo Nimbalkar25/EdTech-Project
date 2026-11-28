@@ -8,7 +8,7 @@ const CommonImage = ({image,addCss}) => {
           {/* Main frame */}
           <img
             src={frame23}
-            alt="StudyNotion"
+            alt="Pratik"
             className="h-auto w-full max-w-[450px] object-contain"
           />
 

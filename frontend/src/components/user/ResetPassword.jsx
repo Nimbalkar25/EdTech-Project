@@ -119,23 +119,26 @@ const UpdatePassword = () => {
   ];
 
   return (
-    <div className="w-full min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] flex items-center justify-center bg-[#000814] px-4 py-4 sm:py-6 overflow-y-auto">
+    <div className="w-full min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] flex items-center justify-center bg-[#000814] px-4 sm:px-6 py-8 sm:py-12">
       {loading && <Loader text="Updating your password..." />}
 
-      <div className="w-full max-w-[340px] xs:max-w-[380px] sm:max-w-[420px] mx-auto flex flex-col justify-center my-auto">
+      <div className="w-full max-w-[420px] mx-auto flex flex-col justify-center">
         {isResetComplete ? (
           <UpdatePasswordSuccess email={userEmail} />
         ) : (
           <>
             <HeadingSection
               title="Choose new password"
-              description="Almost done. Enter your new password and youre all set."
+              description="Almost done. Enter your new password and you're all set."
             />
 
-            <form onSubmit={handleSubmit} className="mt-4 sm:mt-5 flex flex-col gap-3.5 sm:gap-4">
+            <form
+              onSubmit={handleSubmit}
+              className="mt-5 sm:mt-6 flex flex-col gap-4 sm:gap-5"
+            >
               {/* New Password */}
               <div>
-                <label className="text-[13px] sm:text-[14px] text-[#F1F2FF]">
+                <label className="block text-[13px] sm:text-[14px] text-[#F1F2FF]">
                   New password <span className="text-[#EF476F]">*</span>
                 </label>
                 <div className="relative mt-1.5 w-full">
@@ -146,21 +149,26 @@ const UpdatePassword = () => {
                     value={newPassword}
                     onChange={handleChange}
                     placeholder="********"
-                    className="w-full rounded-md bg-[#161D29] px-3.5 py-2 sm:py-2.5 pr-10 text-[14px] text-[#F1F2FF] placeholder:text-[#6E727F] outline-none border border-transparent focus:border-[#FFD60A] focus:ring-1 focus:ring-[#FFD60A] transition"
+                    className="w-full rounded-lg bg-[#161D29] px-3.5 py-2.5 pr-11 text-[16px] sm:text-[14px] text-[#F1F2FF] placeholder:text-[#6E727F] outline-none border border-[#2C333F] focus:border-[#FFD60A] focus:ring-1 focus:ring-[#FFD60A] transition"
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#838894] hover:text-white cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#838894] hover:text-[#F1F2FF] transition cursor-pointer"
                   >
-                    {showPassword ? <EyeIcon className="size-4 sm:size-4.5" /> : <EyeClosed className="size-4 sm:size-4.5" />}
+                    {showPassword ? (
+                      <EyeIcon className="w-[18px] h-[18px]" />
+                    ) : (
+                      <EyeClosed className="w-[18px] h-[18px]" />
+                    )}
                   </button>
                 </div>
               </div>
 
               {/* Confirm New Password */}
               <div>
-                <label className="text-[13px] sm:text-[14px] text-[#F1F2FF]">
+                <label className="block text-[13px] sm:text-[14px] text-[#F1F2FF]">
                   Confirm new password <span className="text-[#EF476F]">*</span>
                 </label>
                 <div className="relative mt-1.5 w-full">
@@ -171,29 +179,36 @@ const UpdatePassword = () => {
                     value={confirmPassword}
                     onChange={handleChange}
                     placeholder="********"
-                    className="w-full rounded-md bg-[#161D29] px-3.5 py-2 sm:py-2.5 pr-10 text-[14px] text-[#F1F2FF] placeholder:text-[#6E727F] outline-none border border-transparent focus:border-[#FFD60A] focus:ring-1 focus:ring-[#FFD60A] transition"
+                    className="w-full rounded-lg bg-[#161D29] px-3.5 py-2.5 pr-11 text-[16px] sm:text-[14px] text-[#F1F2FF] placeholder:text-[#6E727F] outline-none border border-[#2C333F] focus:border-[#FFD60A] focus:ring-1 focus:ring-[#FFD60A] transition"
                   />
                   <button
                     type="button"
+                    aria-label={
+                      showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
+                    }
                     onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#838894] hover:text-white cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#838894] hover:text-[#F1F2FF] transition cursor-pointer"
                   >
-                    {showConfirmPassword ? <EyeIcon className="size-4 sm:size-4.5" /> : <EyeClosed className="size-4 sm:size-4.5" />}
+                    {showConfirmPassword ? (
+                      <EyeIcon className="w-[18px] h-[18px]" />
+                    ) : (
+                      <EyeClosed className="w-[18px] h-[18px]" />
+                    )}
                   </button>
                 </div>
               </div>
 
-              {/* Checklist Grid */}
-              <div className="grid grid-cols-2 gap-x-2 sm:gap-x-3 gap-y-2 pt-1 text-[11px] xs:text-[12px] sm:text-[12.5px]">
+              {/* Responsive Checklist Grid: 1 col on small phones, 2 cols on sm+ */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-1 text-[12px] sm:text-[13px]">
                 {checklistItems.map((item, idx) => (
                   <div
                     key={idx}
-                    className={`flex items-center gap-1.5 transition-colors ${
-                      item.fullWidth ? 'col-span-2' : ''
+                    className={`flex items-center gap-2 transition-colors ${
+                      item.fullWidth ? 'sm:col-span-2' : ''
                     } ${item.valid ? 'text-[#05A77B]' : 'text-[#6E727F]'}`}
                   >
                     <span
-                      className={`flex size-3.5 sm:size-4 shrink-0 items-center justify-center rounded-full transition-all ${
+                      className={`flex w-4 h-4 shrink-0 items-center justify-center rounded-full transition-all ${
                         item.valid
                           ? 'bg-[#05A77B]'
                           : 'border border-[#474D57] bg-transparent'
@@ -202,28 +217,28 @@ const UpdatePassword = () => {
                       {item.valid && (
                         <Check
                           strokeWidth={3.5}
-                          className="size-2.5 sm:size-3 text-[#000814]"
+                          className="w-2.5 h-2.5 text-[#000814]"
                         />
                       )}
                     </span>
-                    <span className="truncate">{item.label}</span>
+                    <span>{item.label}</span>
                   </div>
                 ))}
               </div>
 
               {/* Submit Button */}
-              <div className="pt-1.5">
+              <div className="pt-2">
                 <CommonBtn type="submit" label="Reset Password" disabled={loading} />
               </div>
             </form>
 
             {/* Back to Login Link */}
-            <div className="mt-4 sm:mt-5">
+            <div className="mt-5">
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#F1F2FF] hover:text-white transition cursor-pointer"
+                className="inline-flex items-center gap-2 text-[13px] sm:text-[14px] text-[#F1F2FF] hover:text-[#FFD60A] transition cursor-pointer"
               >
-                <ArrowLeft size={15} /> Back to login
+                <ArrowLeft size={16} /> Back to login
               </Link>
             </div>
           </>

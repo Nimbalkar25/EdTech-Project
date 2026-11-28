@@ -4,6 +4,7 @@ import Offer from "./components/common/Offer";
 import Approutes from "./routes/Approutes";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Footer from "./components/common/Footer";
 
 function App() {
     return (
@@ -12,6 +13,7 @@ function App() {
                 <Offer />
                 <Navbar />
                 <Approutes />
+                <Footer/>
             </BrowserRouter>
 
             <ToastContainer

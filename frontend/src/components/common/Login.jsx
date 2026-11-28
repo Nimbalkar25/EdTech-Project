@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import frame21 from '../../assets/Frame 21.png';
+import instructorImage from '../../assets/instructorLogin.png';
 import HeadingSection from './HeadingSection';
 import RoleToggle from './RoleToggle';
 import CommonImage from './CommonImage';
@@ -26,6 +27,7 @@ const Login = () => {
   const [cooldown, setCooldown] = useState(0); // Dynamic countdown in seconds
   const [rateLimitMsg, setRateLimitMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  let profileImage = "";
 
   const roleOptions = [
     { value: 'student', label: 'Student' },
@@ -87,6 +89,8 @@ const Login = () => {
 
       if (response?.data?.success) {
         toast.success(response.data.message || 'Login successful!');
+      
+      console.log(response?.data?.data?.avatar?.url);
 
         if (response.data.token) {
           const payloadBase64 = response.data.token.split('.')[1];
@@ -94,7 +98,8 @@ const Login = () => {
           console.log('Decoded Token Data (In-Memory):', decodedPayload);
         }
 
-        navigate('/dashboard');
+        navigate('/Home');
+        profileImage = response?.data?.data?.avatar?.url;
       } else {
         toast.error(response?.data?.message || 'Login failed');
       }
@@ -145,8 +150,8 @@ const Login = () => {
   return (
     <div
       className={`w-full flex flex-col bg-[#000814] ${isCenteredCard
-          ? 'min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] items-center justify-center px-4 sm:px-6 md:px-8 py-4 md:py-0 overflow-y-auto md:overflow-y-hidden'
-          : 'min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] lg:flex-row px-4 sm:px-8 lg:px-15 py-6 sm:py-8 lg:py-10'
+        ? 'min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] items-center justify-center px-4 sm:px-6 md:px-8 py-4 md:py-0 overflow-y-auto md:overflow-y-hidden'
+        : 'min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] lg:flex-row px-4 sm:px-8 lg:px-15 py-6 sm:py-8 lg:py-10'
         }`}
     >
       {loading && (
@@ -164,8 +169,8 @@ const Login = () => {
       {/* Main Content Column */}
       <div
         className={`flex flex-col w-full ${isCenteredCard
-            ? 'max-w-[360px] xs:max-w-[420px] sm:max-w-[480px] md:max-w-[500px] mx-auto'
-            : 'flex-1 max-w-[480px] lg:max-w-none mx-auto lg:mx-0 px-4 sm:px-6 lg:px-20 py-6 sm:py-10 xl:py-0 lg:w-[50%]'
+          ? 'max-w-[360px] xs:max-w-[420px] sm:max-w-[480px] md:max-w-[500px] mx-auto'
+          : 'flex-1 max-w-[480px] lg:max-w-none mx-auto lg:mx-0 px-4 sm:px-6 lg:px-20 py-6 sm:py-10 xl:py-0 lg:w-[50%]'
           }`}
       >
         {isOtpSent ? (
@@ -182,8 +187,11 @@ const Login = () => {
           <>
             <HeadingSection
               title="Welcome Back"
-              description="Build skills for today, tomorrow, and beyond."
-              highlight="Education to future-proof your career."
+              description={role === 'student' ? 'Build skills for today, tomorrow, and beyond.' : 'Discover your passions,'}
+              highlight={role === 'student' ? ("Education to future-proof your career.") : (<>
+                <br />
+                Be Unstoppable.
+              </>)}
             />
 
             <RoleToggle
@@ -272,7 +280,7 @@ const Login = () => {
       {!isCenteredCard && (
         <div className="hidden lg:flex flex-1 items-start justify-center relative pt-20 w-[50%]">
           <CommonImage
-            image={frame21}
+            image= {role === 'student' ? frame21 : instructorImage}
             addCss="xl:bottom-[7%] xl:right-[7%] xl:w-[100%] md:w-[100%] absolute"
           />
         </div>

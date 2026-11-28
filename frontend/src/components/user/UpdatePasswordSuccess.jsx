@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import HeadingSection from '../common/HeadingSection';
 import CommonBtn from '../common/CommonBtn';
-import UpdatePassword from './ResetPassword';
 
 const UpdatePasswordSuccess = ({ email }) => {
   const navigate = useNavigate();
@@ -17,26 +16,28 @@ const UpdatePasswordSuccess = ({ email }) => {
   };
 
   return (
-    <div className="flex flex-col gap-6 w-full">
+    <div className="flex flex-col gap-5 sm:gap-6 w-full">
       <HeadingSection
         title="Reset complete!"
         description={`All done! We have sent an email to ${maskEmail(
           email
-        )} to confirm`}
+        )} to confirm.`}
       />
 
-      <CommonBtn
-        type="button"
-        label="Return to login"
-        onClick={() => navigate('/login')}
-      />
+      <div className="pt-1">
+        <CommonBtn
+          type="button"
+          label="Return to login"
+          onClick={() => navigate('/login')}
+        />
+      </div>
 
       <div>
         <Link
           to="/login"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#F1F2FF] hover:text-white transition cursor-pointer"
+          className="inline-flex items-center gap-2 text-[13px] sm:text-[14px] text-[#F1F2FF] hover:text-[#FFD60A] transition cursor-pointer"
         >
-          <ArrowLeft size={15} /> Back to login
+          <ArrowLeft size={16} /> Back to login
         </Link>
       </div>
     </div>

@@ -43,11 +43,19 @@ const VerifyMail = ({ email, onBack }) => {
     return () => clearInterval(timer);
   }, [resendCooldown]);
 
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return mins > 0
+      ? `${mins}m ${secs < 10 ? "0" : ""}${secs}s`
+      : `${secs}s`;
+  };
+
   const handleVerify = async (e) => {
     if (e) e.preventDefault();
 
     if (verifyCooldown > 0) {
-      toast.warning(`Too many attempts. Please wait ${verifyCooldown}s before trying again.`);
+      toast.warning(`Too many attempts. Please wait ${formatTime(verifyCooldown)} before trying again.`);
       return;
     }
 
@@ -65,7 +73,6 @@ const VerifyMail = ({ email, onBack }) => {
 
       if (response?.data?.success) {
         toast.success(response?.data?.message || "Email verified successfully!");
-
         navigate("/dashboard");
       } else {
         toast.error(response?.data?.message || "Verification failed");
@@ -77,7 +84,7 @@ const VerifyMail = ({ email, onBack }) => {
         const retrySeconds = error.response?.data?.retryAfter || 60;
         const serverMessage =
           error.response?.data?.message ||
-          `Too many verification attempts. Please wait ${retrySeconds}s before retrying.`;
+          `Too many verification attempts. Please wait ${formatTime(retrySeconds)} before retrying.`;
 
         setVerifyCooldown(retrySeconds);
         setRateLimitMsg(serverMessage);
@@ -114,8 +121,8 @@ const VerifyMail = ({ email, onBack }) => {
       if (error?.response?.status === 429) {
         const retrySeconds = error.response?.data?.retryAfter || 60;
         const limitMsg =
-          error?.response?.data?.message ||
-          `Too many OTP requests. Please wait ${retrySeconds}s before trying again.`;
+          error.response?.data?.message ||
+          `Too many OTP requests. Please wait ${formatTime(retrySeconds)} before trying again.`;
 
         setResendCooldown(retrySeconds);
         toast.error(limitMsg, { autoClose: 5000 });
@@ -128,62 +135,76 @@ const VerifyMail = ({ email, onBack }) => {
   };
 
   return (
-    <form onSubmit={handleVerify} className="flex w-full flex-col gap-6">
+    <div className="w-full min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] flex items-center justify-center bg-[#000814] px-4 sm:px-6 py-8 sm:py-12 font-['Inter']">
       {loading && <Loader text="Verifying code..." />}
 
-      <HeadingSection
-        title="Verify Email"
-        description={`A verification code has been sent to ${
-          email || "your email"
-        }. Enter the code below`}
-      />
+      <form
+        onSubmit={handleVerify}
+        className="w-full max-w-[420px] mx-auto flex flex-col justify-center gap-5 sm:gap-6"
+      >
+        <HeadingSection
+          title="Verify Email"
+          description={`A verification code has been sent to ${
+            email || "your email"
+          }. Enter the code below.`}
+        />
 
-      <div className="w-full">
-        <OtpInput length={6} onOtpSubmit={(finalOtp) => setOtpValue(finalOtp)} />
-      </div>
-
-      {verifyCooldown > 0 && (
-        <div className="p-3 bg-red-900/40 border border-red-500 rounded text-red-300 text-xs text-center animate-pulse">
-          {rateLimitMsg || `Too many failed attempts. Verification locked for ${verifyCooldown}s.`}
+        {/* OTP Boxes */}
+        <div className="w-full flex justify-center sm:justify-start">
+          <OtpInput length={6} onOtpSubmit={(finalOtp) => setOtpValue(finalOtp)} />
         </div>
-      )}
 
-      <CommonBtn
-        type="submit"
-        label={
-          verifyCooldown > 0
-            ? `Wait ${verifyCooldown}s`
-            : loading
-            ? "Verifying..."
-            : "Verify and Proceed"
-        }
-        disabled={loading || verifyCooldown > 0}
-      />
+        {/* Rate Limit Alert */}
+        {verifyCooldown > 0 && (
+          <div className="p-3 bg-red-950/60 border border-[#EF476F]/60 rounded-lg text-red-300 text-xs sm:text-[13px] text-center leading-relaxed">
+            {rateLimitMsg ||
+              `Too many failed attempts. Verification locked for ${formatTime(verifyCooldown)}.`}
+          </div>
+        )}
 
-      <div className="flex items-center justify-between text-sm text-[#AFB2BF]">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-1.5 hover:text-white transition cursor-pointer"
-        >
-          <ArrowLeft size={16} /> Back to Sign Up
-        </button>
+        {/* Submit Button */}
+        <div className="pt-1">
+          <CommonBtn
+            type="submit"
+            label={
+              verifyCooldown > 0
+                ? `Wait ${formatTime(verifyCooldown)}`
+                : loading
+                ? "Verifying..."
+                : "Verify and Proceed"
+            }
+            disabled={loading || verifyCooldown > 0}
+          />
+        </div>
 
-        <button
-          type="button"
-          onClick={handleResendOtp}
-          disabled={resendCooldown > 0 || verifyCooldown > 0 || loading}
-          className={`flex items-center gap-1.5 transition cursor-pointer ${
-            resendCooldown > 0 || verifyCooldown > 0
-              ? "text-gray-500 cursor-not-allowed"
-              : "text-[#FFD60A] hover:underline"
-          }`}
-        >
-          <RotateCcw size={15} />{" "}
-          {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend it"}
-        </button>
-      </div>
-    </form>
+        {/* Bottom Actions: Back to Sign Up & Resend OTP */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] sm:text-[14px] text-[#F1F2FF]">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 hover:text-[#FFD60A] transition cursor-pointer bg-transparent border-none p-0"
+          >
+            <ArrowLeft size={16} /> Back to Sign Up
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResendOtp}
+            disabled={resendCooldown > 0 || verifyCooldown > 0 || loading}
+            className={`inline-flex items-center gap-1.5 transition bg-transparent border-none p-0 ${
+              resendCooldown > 0 || verifyCooldown > 0
+                ? "text-[#6E727F] cursor-not-allowed"
+                : "text-[#FFD60A] hover:underline cursor-pointer"
+            }`}
+          >
+            <RotateCcw size={15} />
+            {resendCooldown > 0
+              ? `Resend in ${formatTime(resendCooldown)}`
+              : "Resend it"}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 };
 

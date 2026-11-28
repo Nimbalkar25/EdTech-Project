@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Signup from '../components/common/Signup'
 import Login from '../components/common/Login'
 import UpdatePassword from '../components/user/ResetPassword'
-import Home from '../components/dashboard/Home'
+import Home from '../components/home/Home'
 
 
 const Approutes = () => {
