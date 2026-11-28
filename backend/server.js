@@ -1,5 +1,6 @@
 const express = require("express");
 const dotenv = require("dotenv")
+const cookieParser = require("cookie-parser");
 
 dotenv.config();
 const app = express();
@@ -8,6 +9,9 @@ const cors = require("cors")
 app.set("trust proxy", 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+
 const PORT = process.env.PORT || 8080;
 const dbConnect = require("./config/db");
 const {cloudinaryConnect} = require("./config/cloudinary")

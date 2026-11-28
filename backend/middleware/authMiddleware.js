@@ -1,109 +1,85 @@
 const jwt = require("jsonwebtoken");
 
 exports.isAuthenticated = async (req, res, next) => {
-    try {
+  try {
+    // 1. Extract token strictly from httpOnly cookie or Authorization header (NEVER a hardcoded fallback)
+    const token =
+      req.cookies?.token ||
+      req.header("Authorization")?.replace(/^Bearer\s+/i, "").trim();
 
-        const token = req.header("Authorization")?.replace("Bearer ", "") || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhZjVmYmJjZGNhNTI2ZWIwZDM3MjQ5YSIsImVtYWlsIjoiY3JhZnRmb282NkBnbWFpbC5jb20iLCJyb2xlIjoiU3R1ZGVudCIsImlhdCI6MTc5NTEwNDIwMywiZXhwIjoxNzk1NzA5MDAzfQ.00guwyOzLZObetS2yf0m5fa7oKNGB0SpqDAVT5XTZt0";
-
-        if (!token) {
-            return res.status(401).json({
-                success: false,
-                message: "Please login first"
-            });
-        }
-
-        const decoded = await jwt.verify(token, process.env.JWT_SECRET);
-
-        req.user = decoded;
-
-
-        next();
-
-
-
-    } catch (error) {
-
-        return res.status(401).json({
-            success: false,
-            message: "Invalid token"
-        });
-
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first",
+      });
     }
-}
 
-
-//Instructor middleware
-
-exports.isInstructor = async (
-    req,
-    res,
-    next
-) => {
-
-    try {
-
-
-
-        if (
-            req.user?.role !== "Instructor"
-        ) {
-            return res.status(403).json({
-                success: false,
-                message:
-                    "Only instructors can access"
-            });
-        }
-
-        next();
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
-    }
-};
-
-// student middleware
-
-exports.isStudent = async (
-    req,
-    res,
-    next
-) => {
-
-    if (
-        req.user.role !== "Student"
-    ) {
-        return res.status(403).json({
-            success: false,
-            message:
-                "Only students can access"
-        });
-    }
+    // 2. Verify token signature & expiration
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded;
 
     next();
+  } catch (error) {
+    const isExpired = error.name === "TokenExpiredError";
+    return res.status(401).json({
+      success: false,
+      message: isExpired
+        ? "Session expired. Please login again."
+        : "Invalid or unauthorized token",
+    });
+  }
 };
 
-//Admin Middleware
-
-exports.isAdmin = async (
-    req,
-    res,
-    next
-) => {
-
-    if (
-        req.user.role !== "Admin"
-    ) {
-        return res.status(403).json({
-            success: false,
-            message:
-                "Only admin can access"
-        });
+// Instructor middleware
+exports.isInstructor = (req, res, next) => {
+  try {
+    if (req.user?.role?.toLowerCase() !== "instructor") {
+      return res.status(403).json({
+        success: false,
+        message: "Only instructors can access this resource",
+      });
     }
-
     next();
-};  
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Authorization check failed",
+    });
+  }
+};
+
+// Student middleware
+exports.isStudent = (req, res, next) => {
+  try {
+    if (req.user?.role?.toLowerCase() !== "student") {
+      return res.status(403).json({
+        success: false,
+        message: "Only students can access this resource",
+      });
+    }
+    next();
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Authorization check failed",
+    });
+  }
+};
+
+// Admin middleware
+exports.isAdmin = (req, res, next) => {
+  try {
+    if (req.user?.role?.toLowerCase() !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Only admins can access this resource",
+      });
+    }
+    next();
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Authorization check failed",
+    });
+  }
+};

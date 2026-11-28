@@ -9,6 +9,7 @@ const {
   editAvatar,
   editProfile,
   deleteAccount,
+  logoutUser,
 } = require("../controllers/userControllers");
 
 const { resetPasswordLink, resetPassword } = require("../controllers/resetPasswordController");
@@ -63,6 +64,7 @@ const avatarLimiter = slidingWindowLimiter({
 // Public Auth routes (Protected by IP)
 router.post("/signup", signupLimiter, registerUser);
 router.post("/login", loginLimiter, loginUser);
+router.post("/logout",isAuthenticated,logoutUser)
 router.post("/verify-otp", otpLimiter, verifyEmail);
 router.post("/resend-otp", otpLimiter, resendOTP);
 router.post("/reset-passwordlink", resetLinkLimiter, resetPasswordLink);

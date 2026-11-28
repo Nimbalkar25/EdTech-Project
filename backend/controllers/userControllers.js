@@ -126,7 +126,7 @@ exports.loginUser = async (req, res) => {
 
             return res.status(403).json({
                 success: false,
-                emailVerified: false,   
+                emailVerified: false,
                 email: existingUser.email,
                 message: "Your email is not verified. A new verification OTP has been sent to your email.",
             });
@@ -208,7 +208,6 @@ exports.loginUser = async (req, res) => {
             .json({
                 success: true,
                 message: "Login successful! Welcome to Pratik.",
-                token,
                 data: userData,
             });
     } catch (error) {
@@ -688,4 +687,33 @@ exports.deleteAccount = async (req, res) => {
             error: error.message
         });
     }
+}
+
+exports.logoutUser = async (req, res) => {
+
+    try {
+
+        const cookieOptions = {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        };
+
+        return res
+            .clearCookie("token", cookieOptions)
+            .status(200)
+            .json({
+                success: true,
+                message: "Logged out successfully",
+            });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: `Something went wrong while Logout profile.`,
+            error: error.message
+        });
+    }
+
 }

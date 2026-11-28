@@ -30,9 +30,6 @@ router.post(
 
 router.get(
   "/fetchreview",
-  isAuthenticated,
-  isStudent,
-  fetchReviewLimiter,
   fetchReviews
 );
 
