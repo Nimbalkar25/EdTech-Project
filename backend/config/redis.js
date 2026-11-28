@@ -6,6 +6,7 @@ const redis = new Redis({
   port: Number(process.env.REDIS_PORT) || 6379,
   password: process.env.REDIS_PASSWORD || undefined,
   maxRetriesPerRequest: 1,
+  lazyConnect: true,
   retryStrategy(times) {
     const delay = Math.min(times * 50, 2000);
     return delay;

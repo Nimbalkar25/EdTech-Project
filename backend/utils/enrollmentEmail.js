@@ -72,7 +72,7 @@ exports.sendEnrollmentEmail = async ({
                         S
                     </span>
 
-                    StudyNotion
+                    Pratik
                 </div>
             </div>
 
@@ -151,7 +151,7 @@ exports.sendEnrollmentEmail = async ({
                 font-size: 12px;
                 text-align: center;
             ">
-                © ${new Date().getFullYear()} StudyNotion.
+                © ${new Date().getFullYear()} Pratik.
                 All rights reserved.
             </p>
 

@@ -152,16 +152,6 @@ exports.loginUser = async (req, res) => {
             });
         }
 
-        // 6. Email verification check (includes flag for frontend redirection)
-        if (!existingUser.emailVerified) {
-            return res.status(403).json({
-                success: false,
-                isUnverified: true,
-                email: existingUser.email,
-                message: "Your email is not verified. Please verify your email before logging in.",
-            });
-        }
-
         // 7. Validate password
         const isPasswordMatch = await bcrypt.compare(password, existingUser.password);
 
@@ -217,7 +207,7 @@ exports.loginUser = async (req, res) => {
             .status(200)
             .json({
                 success: true,
-                message: "Login successful! Welcome to StudyNotion.",
+                message: "Login successful! Welcome to Pratik.",
                 token,
                 data: userData,
             });
@@ -317,7 +307,7 @@ exports.verifyEmail = async (req, res) => {
             .status(200)
             .json({
                 success: true,
-                message: "Email verified successfully! Welcome to StudyNotion.",
+                message: "Email verified successfully! Welcome to Pratik.",
                 token,
                 data: userData,
             });

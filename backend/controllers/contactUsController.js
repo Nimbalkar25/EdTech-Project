@@ -28,7 +28,7 @@ exports.contactUs = async (req, res) => {
 
     // 3. Email sent to YOU (Admin/Support Inbox)
     const mailToAdmin = {
-      from: `"StudyNotion Inquiries" <${process.env.MAIL_USER}>`,
+      from: `"Pratik Inquiries" <${process.env.MAIL_USER}>`,
       to: process.env.ADMIN_EMAIL || process.env.MAIL_USER, // your email address
       replyTo: email, // clicking "Reply" will reply directly to the student
       subject: `New Query / Issue from ${fullName}`,
@@ -50,12 +50,12 @@ exports.contactUs = async (req, res) => {
 
     // 4. Auto-reply confirmation sent to the USER
     const mailToUser = {
-      from: `"StudyNotion Support" <${process.env.MAIL_USER}>`,
+      from: `"Pratik Support" <${process.env.MAIL_USER}>`,
       to: email,
-      subject: "We have received your message | StudyNotion Support",
+      subject: "We have received your message | Pratik Support",
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
-          <h2 style="color: #FFD60A; background: #000814; padding: 12px; text-align: center; border-radius: 4px;">StudyNotion</h2>
+          <h2 style="color: #FFD60A; background: #000814; padding: 12px; text-align: center; border-radius: 4px;">Pratik</h2>
           <p>Hi <strong>${firstName}</strong>,</p>
           <p>Thank you for reaching out to us. We have logged your request under Reference ID <code>#${contactEntry._id}</code> and our support team will get back to you shortly.</p>
           <div style="background: #f8f8f8; padding: 12px; border-radius: 6px; margin: 15px 0;">

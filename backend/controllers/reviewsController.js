@@ -47,36 +47,40 @@ exports.addReview = async (req, res) => {
 }
 
 exports.fetchReviews = async (req, res) => {
-    try {
-        const { reviewId } = req.body;
+  try {
+    const { courseId, limit } = req.query;
 
-        if (!reviewId) {
-            return res.status(400).json({
-                success: false,
-                message: `Review Id not found`
-            })
-        }
+    // Filter by courseId if provided; otherwise fetch all reviews for the application
+    const filter = courseId ? { course: courseId } : {};
 
-        const review = await RatingAndReview.findById(reviewId).populate("course").populate("user");
+    let query = RatingAndReview.find(filter)
+      .sort({ createdAt: -1 }) // Latest reviews first
+      .populate({
+        path: 'user',
+        select: 'firstName lastName email avatar',
+      })
+      .populate({
+        path: 'course',
+        select: 'courseTitle',
+      });
 
-        if (!review) {
-            return res.status(404).json({
-                success: false,
-                message: `Review Not Found`
-            })
-        }
-
-        return res.status(200).json({
-            siccess: true,
-            message: `Review Fetched Successfully`,
-            data:review
-        })
-
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            message: `Something went wrong while fetching review`,
-            error: error.message
-        })
+    // Apply limit if passed from frontend (e.g., ?limit=5), otherwise return all
+    if (limit) {
+      query = query.limit(Number(limit));
     }
-}
+
+    const reviews = await query;
+
+    return res.status(200).json({
+      success: true,
+      message: 'Reviews fetched successfully',
+      data: reviews,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch reviews',
+      error: error.message,
+    });
+  }
+};
