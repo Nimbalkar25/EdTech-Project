@@ -15,7 +15,7 @@ const ReviewSection = () => {
         setLoading(true);
         const response = await apiConnector('GET', FETCH_REVIEWS);
 
-        if (response?.data?.success || response?.data?.siccess) {
+        if (response?.data?.success) {
           const resData = response.data.data;
           setReviews(Array.isArray(resData) ? resData : [resData]);
         }

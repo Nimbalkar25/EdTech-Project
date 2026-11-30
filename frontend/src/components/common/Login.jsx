@@ -12,11 +12,15 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Loader from './Loader';
 import { EyeClosed, EyeIcon } from 'lucide-react';
 import ResetPasswordLink from '../user/ResetPasswordLink';
-import VerifyMail from '../user/VerifyMail'; // Added import
+import VerifyMail from '../user/VerifyMail';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCredentials } from '../../slices/authSlices';
 
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
+  const { isAuthenticated, loading: authLoading } = useSelector((state) => state.auth);
 
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState('');
@@ -24,10 +28,9 @@ const Login = () => {
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [role, setRole] = useState('student');
   const [loading, setLoading] = useState(false);
-  const [cooldown, setCooldown] = useState(0); // Dynamic countdown in seconds
+  const [cooldown, setCooldown] = useState(0);
   const [rateLimitMsg, setRateLimitMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  let profileImage = "";
 
   const roleOptions = [
     { value: 'student', label: 'Student' },
@@ -40,7 +43,14 @@ const Login = () => {
     password: '',
   });
 
-  // Active 1-second countdown for rate limiting
+  // 1. Redirect away from /login if already authenticated (handles both direct visit & refresh)
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/Home', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
+
+  // 2. Active 1-second countdown for rate limiting
   useEffect(() => {
     if (cooldown <= 0) {
       setRateLimitMsg('');
@@ -89,34 +99,27 @@ const Login = () => {
 
       if (response?.data?.success) {
         toast.success(response.data.message || 'Login successful!');
-      
-      console.log(response?.data?.data?.avatar?.url);
-
-        if (response.data.token) {
-          const payloadBase64 = response.data.token.split('.')[1];
-          const decodedPayload = JSON.parse(atob(payloadBase64));
-          console.log('Decoded Token Data (In-Memory):', decodedPayload);
-        }
-
-        navigate('/Home');
-        profileImage = response?.data?.data?.avatar?.url;
+        dispatch(
+          setCredentials({
+            user: response.data.data,
+          })
+        );
+        navigate('/Home', { replace: true });
       } else {
         toast.error(response?.data?.message || 'Login failed');
       }
     } catch (error) {
       console.error('Login Error:', error);
 
-      // Fixed: Check error.response instead of undefined response
       if (
         error?.response?.status === 403 &&
         !error?.response?.data?.emailVerified
       ) {
         toast.info(error.response.data.message || 'Please verify your email.');
         const emailFromApi =
-          error?.response?.data?.data?.email ||
-          formData.email.trim();
+          error?.response?.data?.data?.email || formData.email.trim();
         setRegisteredEmail(emailFromApi);
-        setIsOtpSent(true); // Switches state so VerifyMail renders in JSX
+        setIsOtpSent(true);
         return;
       }
 
@@ -145,13 +148,18 @@ const Login = () => {
     }
   };
 
+  // Prevent flashing the login form while App.jsx checks the cookie on refresh
+  if (authLoading) {
+    return <Loader text="Checking session..." />;
+  }
+
   const isCenteredCard = isForgotPassword || isOtpSent;
 
   return (
     <div
       className={`w-full flex flex-col bg-[#000814] ${isCenteredCard
-        ? 'min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] items-center justify-center px-4 sm:px-6 md:px-8 py-4 md:py-0 overflow-y-auto md:overflow-y-hidden'
-        : 'min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] lg:flex-row px-4 sm:px-8 lg:px-15 py-6 sm:py-8 lg:py-10'
+          ? 'min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] items-center justify-center px-4 sm:px-6 md:px-8 py-4 md:py-0 overflow-y-auto md:overflow-y-hidden'
+          : 'min-h-[calc(100dvh-57px)] md:min-h-[calc(100dvh-111px)] lg:min-h-[calc(100vh-111px)] lg:flex-row px-4 sm:px-8 lg:px-15 py-6 sm:py-8 lg:py-10'
         }`}
     >
       {loading && (
@@ -169,8 +177,8 @@ const Login = () => {
       {/* Main Content Column */}
       <div
         className={`flex flex-col w-full ${isCenteredCard
-          ? 'max-w-[360px] xs:max-w-[420px] sm:max-w-[480px] md:max-w-[500px] mx-auto'
-          : 'flex-1 max-w-[480px] lg:max-w-none mx-auto lg:mx-0 px-4 sm:px-6 lg:px-20 py-6 sm:py-10 xl:py-0 lg:w-[50%]'
+            ? 'max-w-[360px] xs:max-w-[420px] sm:max-w-[480px] md:max-w-[500px] mx-auto'
+            : 'flex-1 max-w-[480px] lg:max-w-none mx-auto lg:mx-0 px-4 sm:px-6 lg:px-20 py-6 sm:py-10 xl:py-0 lg:w-[50%]'
           }`}
       >
         {isOtpSent ? (
@@ -187,11 +195,21 @@ const Login = () => {
           <>
             <HeadingSection
               title="Welcome Back"
-              description={role === 'student' ? 'Build skills for today, tomorrow, and beyond.' : 'Discover your passions,'}
-              highlight={role === 'student' ? ("Education to future-proof your career.") : (<>
-                <br />
-                Be Unstoppable.
-              </>)}
+              description={
+                role === 'student'
+                  ? 'Build skills for today, tomorrow, and beyond.'
+                  : 'Discover your passions,'
+              }
+              highlight={
+                role === 'student' ? (
+                  'Education to future-proof your career.'
+                ) : (
+                  <>
+                    <br />
+                    Be Unstoppable.
+                  </>
+                )
+              }
             />
 
             <RoleToggle
@@ -235,7 +253,11 @@ const Login = () => {
                     onClick={() => setShowPassword((prev) => !prev)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#838894] hover:text-white cursor-pointer"
                   >
-                    {showPassword ? <EyeIcon className="size-5" /> : <EyeClosed className="size-5" />}
+                    {showPassword ? (
+                      <EyeIcon className="size-5" />
+                    ) : (
+                      <EyeClosed className="size-5" />
+                    )}
                   </button>
                 </div>
 
@@ -250,10 +272,10 @@ const Login = () => {
                 </div>
               </div>
 
-              {/* Dynamic Live Cooldown Notice */}
               {cooldown > 0 && (
                 <div className="p-3 bg-red-900/40 border border-red-500 rounded text-red-300 text-xs text-center animate-pulse">
-                  {rateLimitMsg || `Too many login attempts. Please wait ${cooldown}s before retrying.`}
+                  {rateLimitMsg ||
+                    `Too many login attempts. Please wait ${cooldown}s before retrying.`}
                 </div>
               )}
 
@@ -268,7 +290,10 @@ const Login = () => {
 
             <p className="text-sm text-gray-400 mt-4 text-center lg:text-left">
               Don't have an account?{' '}
-              <Link to="/signup" className="text-[rgba(71,165,197,1)] hover:underline font-medium">
+              <Link
+                to="/signup"
+                className="text-[rgba(71,165,197,1)] hover:underline font-medium"
+              >
                 Sign up
               </Link>
             </p>
@@ -276,17 +301,17 @@ const Login = () => {
         )}
       </div>
 
-      {/* Right Image - Completely hidden during forgot password & OTP verification */}
+      {/* Right Image */}
       {!isCenteredCard && (
         <div className="hidden lg:flex flex-1 items-start justify-center relative pt-20 w-[50%]">
           <CommonImage
-            image= {role === 'student' ? frame21 : instructorImage}
+            image={role === 'student' ? frame21 : instructorImage}
             addCss="xl:bottom-[7%] xl:right-[7%] xl:w-[100%] md:w-[100%] absolute"
           />
         </div>
       )}
     </div>
   );
-};
+};  
 
 export default Login;
