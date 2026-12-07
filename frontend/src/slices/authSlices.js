@@ -17,9 +17,8 @@ const authSlice = createSlice({
         state.token = token;
       }
       if (user) {
-
-        state.userData = user;
         state.user = {
+          ...user,
           firstName: user.firstName || "",
           lastName: user.lastName || "",
           email: user.email || "",

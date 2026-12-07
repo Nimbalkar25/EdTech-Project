@@ -6,6 +6,7 @@ import UpdatePassword from '../components/user/ResetPassword'
 import Home from '../components/home/Home'
 import DashboardLayout from '../dashboard/DashboardLayout'
 import MyProfile from '../dashboard/MyProfile'
+import UpdateProfile from '../dashboard/UpdateProfile'
 
 
 const Approutes = () => {
@@ -20,6 +21,7 @@ const Approutes = () => {
         {/* Default view when navigating to /dashboard */}
         <Route index element={<Navigate to="my-profile" replace />} />
         <Route path="my-profile" element={<MyProfile />} />
+        <Route path="update-profile" element={<UpdateProfile />} />
         {/* <Route path="add-course" element={<AddCourse />} />
         <Route path="my-courses" element={<MyCourses />} /> */}
        

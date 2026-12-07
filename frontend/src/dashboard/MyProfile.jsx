@@ -2,23 +2,30 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { SquarePen } from "lucide-react";
+import Loader from "../components/common/Loader";
 
 const MyProfile = () => {
   const navigate = useNavigate();
-  const {userData } = useSelector((state) => state.auth);
+  const { user, loading: authLoading } = useSelector((state) => state.auth);
 
-  const firstName = userData?.firstName || "User";
-  const lastName = userData?.lastName || "";
-  const fullName = `${firstName} ${lastName}`.trim();
-  const email = userData?.email || "Not provided";
+  if (authLoading) {
+    return <Loader text="Loading profile..." />;
+  }
+
+  const firstName = user?.firstName || "User";
+  const lastName = user?.lastName || "";
+  const fullName =
+    user?.displayName || `${firstName} ${lastName}`.trim() || "User";
+  const email = user?.email || "Not provided";
   const phoneNumber =
-    userData?.phoneNumber ||
-    "Add Contact Number";
+    user?.phoneNumber != null && String(user.phoneNumber).trim() !== ""
+      ? String(user.phoneNumber)
+      : "Add Contact Number";
 
   const initialsAvatar = `https://api.dicebear.com/5.x/initials/svg?seed=${encodeURIComponent(
     fullName
   )}`;
-  const avatarUrl = userData?.avatar?.url || initialsAvatar;
+  const avatarUrl = user?.avatar?.url || initialsAvatar;
 
   return (
     <div className="space-y-6">
@@ -43,7 +50,7 @@ const MyProfile = () => {
 
         <button
           type="button"
-          onClick={() => navigate("/dashboard/settings")}
+          onClick={() => navigate("/dashboard/update-profile")}
           className="self-start sm:self-center inline-flex items-center gap-2 rounded-lg bg-[#FFD60A] px-4 py-2 text-sm font-semibold text-[#000814] hover:bg-[#e6c200] transition cursor-pointer"
         >
           <SquarePen size={16} />
@@ -60,7 +67,7 @@ const MyProfile = () => {
 
           <button
             type="button"
-            onClick={() => navigate("/dashboard/settings")}
+            onClick={() => navigate("/dashboard/update-profile")}
             className="inline-flex items-center gap-2 rounded-lg bg-[#FFD60A] px-4 py-2 text-sm font-semibold text-[#000814] hover:bg-[#e6c200] transition cursor-pointer"
           >
             <SquarePen size={16} />

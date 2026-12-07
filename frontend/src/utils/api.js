@@ -9,5 +9,8 @@ export const endpoints = {
     RESET_PASSWORD_LINK_API : `${BASE_URL}/reset-passwordLink`,
     RESETPASSWORD_API : `${BASE_URL}/reset-password`,
     FETCH_REVIEWS : `${BASE_URL}/reviews/fetchreview`,
-    GET_USER_DETAILS_API : `${BASE_URL}/profile/me`
+    GET_USER_DETAILS_API : `${BASE_URL}/profile/me`,
+    UPDATE_PROFILE : `${BASE_URL}/edit/profile`,
+    UPDATE_AVATAR : `${BASE_URL}/edit/avatar`,
+
 }
