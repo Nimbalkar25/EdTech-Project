@@ -538,16 +538,16 @@ exports.editProfile = async (req, res) => {
             phoneNumber,
             about,
             currentPassword,
-            changePassword
-        } = req.body
+            changePassword,
+        } = req.body;
 
-        const userId = req.user.id;
+        const userId = req.user?.id;
 
         if (!userId) {
-            return res.status(400).json({
+            return res.status(401).json({
                 success: false,
-                message: `Please Login first not valid token`
-            })
+                message: "Please login first. Token is missing or invalid.",
+            });
         }
 
         const user = await User.findById(userId).select("+password");
@@ -555,18 +555,169 @@ exports.editProfile = async (req, res) => {
         if (!user) {
             return res.status(404).json({
                 success: false,
-                message: `User not found`
-            })
+                message: "User not found.",
+            });
         }
 
+        // 1. Validate Display Name (only letters and single spaces, 2-50 chars)
+        if (displayName !== undefined) {
+            if (typeof displayName !== "string" || !displayName.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Display name cannot be empty.",
+                });
+            }
+
+            const cleanName = displayName.trim();
+            const nameRegex = /^[A-Za-z]+(?: [A-Za-z]+)*$/;
+
+            if (cleanName.length < 2 || cleanName.length > 50) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Display name must be between 2 and 50 characters.",
+                });
+            }
+
+            if (!nameRegex.test(cleanName)) {
+                return res.status(400).json({
+                    success: false,
+                    message:
+                        "Display name can only contain letters and spaces (numbers or symbols are not allowed).",
+                });
+            }
+
+            user.displayName = cleanName;
+        }
+
+        // 2. Validate Indian Phone Number (strictly 10 digits starting with 6-9)
+        if (phoneNumber !== undefined) {
+            const cleanPhone = String(phoneNumber).replace(/\s+/g, "").trim();
+
+            if (!cleanPhone) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Phone number cannot be empty.",
+                });
+            }
+
+            if (!/^\d+$/.test(cleanPhone)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Phone number must contain only digits.",
+                });
+            }
+
+            if (cleanPhone.length !== 10) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid Phone Number!",
+                });
+            }
+
+            if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+                return res.status(400).json({
+                    success: false,
+                    message:
+                        "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.",
+                });
+            }
+
+            user.phoneNumber = cleanPhone;
+        }
+
+        // 3. Validate Profession
+        if (profession !== undefined) {
+            const allowedProfessions = [
+                "Developer",
+                "Student",
+                "Instructor",
+                "Designer",
+                "Data Scientist",
+                "Other",
+            ];
+
+            if (!allowedProfessions.includes(profession)) {
+                return res.status(400).json({
+                    success: false,
+                    message: `Invalid profession. Allowed values: ${allowedProfessions.join(", ")}.`,
+                });
+            }
+
+            user.profession = profession;
+        }
+
+        // 4. Validate Gender
+        if (gender !== undefined) {
+            const allowedGenders = ["Male", "Female", "Other"];
+
+            if (!allowedGenders.includes(gender)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid gender. Please select Male, Female, or Other.",
+                });
+            }
+
+            user.gender = gender;
+        }
+
+        // 5. Validate Date of Birth
+        if (dateOfBirth !== undefined && dateOfBirth !== "") {
+            const parsedDob = new Date(dateOfBirth);
+
+            if (Number.isNaN(parsedDob.getTime())) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please enter a valid Date of Birth.",
+                });
+            }
+
+            const today = new Date();
+            if (parsedDob >= today) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Date of Birth cannot be today or in the future.",
+                });
+            }
+
+            const minAgeDate = new Date();
+            minAgeDate.setFullYear(today.getFullYear() - 10);
+            if (parsedDob > minAgeDate) {
+                return res.status(400).json({
+                    success: false,
+                    message: "User must be at least 10 years old.",
+                });
+            }
+
+            user.dateOfBirth = dateOfBirth;
+        }
+
+        // 6. Validate About / Bio
+        if (about !== undefined) {
+            if (typeof about !== "string") {
+                return res.status(400).json({
+                    success: false,
+                    message: "About field must be valid text.",
+                });
+            }
+
+            const cleanAbout = about.trim();
+            if (cleanAbout.length > 300) {
+                return res.status(400).json({
+                    success: false,
+                    message: "About section cannot exceed 300 characters.",
+                });
+            }
+
+            user.about = cleanAbout;
+        }
+
+        // 7. Validate Password (only if either field is provided)
         if (currentPassword || changePassword) {
-
-
             if (!currentPassword || !changePassword) {
                 return res.status(400).json({
                     success: false,
-                    message: `Please enter currentPassword and changePassword.`
-                })
+                    message: "Please enter both currentPassword and changePassword.",
+                });
             }
 
             const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
@@ -574,8 +725,9 @@ exports.editProfile = async (req, res) => {
             if (!passwordRegex.test(changePassword)) {
                 return res.status(400).json({
                     success: false,
-                    message: `Changed Password must contain at least 1 uppercase letter, 1 lowercase letter and 1 number and length atleast 8`
-                })
+                    message:
+                        "New password must be at least 8 characters long and include 1 uppercase letter, 1 lowercase letter, and 1 number.",
+                });
             }
 
             const passwordMatched = await bcrypt.compare(
@@ -583,37 +735,22 @@ exports.editProfile = async (req, res) => {
                 user.password
             );
 
-
             if (!passwordMatched) {
                 return res.status(400).json({
                     success: false,
-                    message: `Please enter correct Current Password`
-                })
+                    message: "Current password is incorrect.",
+                });
             }
 
             if (currentPassword === changePassword) {
                 return res.status(400).json({
                     success: false,
-                    message: "New password cannot be the same as the current password."
+                    message: "New password cannot be the same as the current password.",
                 });
             }
 
-            const hashNewPassword = await bcrypt.hash(changePassword, 10);
-
-            user.password = hashNewPassword;
+            user.password = await bcrypt.hash(changePassword, 10);
         }
-
-
-
-
-
-        if (displayName !== undefined) user.displayName = displayName;
-        if (dateOfBirth !== undefined) user.dateOfBirth = dateOfBirth;
-        if (about !== undefined) user.about = about;
-        if (profession !== undefined) user.profession = profession;
-        if (phoneNumber !== undefined) user.phoneNumber = phoneNumber;
-        if (gender !== undefined) user.gender = gender;
-
 
         await user.save();
 
@@ -622,20 +759,26 @@ exports.editProfile = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            message: `Profile Updated Successfully.`,
-            data: user
-        })
-
-
-
+            message: "Profile Updated Successfully.",
+            data: user,
+        });
     } catch (error) {
+        // Handle Mongoose schema validation errors cleanly as 400
+        if (error.name === "ValidationError") {
+            const firstError = Object.values(error.errors)[0]?.message;
+            return res.status(400).json({
+                success: false,
+                message: firstError || "Invalid input data.",
+            });
+        }
+
         return res.status(500).json({
             success: false,
-            message: `Something went wrong while Updating profile.`,
-            error: error.message
-        })
+            message: "Something went wrong while updating profile.",
+            error: error.message,
+        });
     }
-}
+};
 
 exports.deleteAccount = async (req, res) => {
     try {

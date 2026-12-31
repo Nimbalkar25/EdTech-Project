@@ -90,8 +90,8 @@ exports.getCourses = async (req, res) => {
         const courses = await Course.find().populate("courseSection");
 
         if (courses.length === 0) {
-            return res.status(400).json({
-                success: false,
+            return res.status(200).json({
+                success: true,
                 message: `No Courses Available`
             })
         }
@@ -284,51 +284,56 @@ exports.createSubSection = async (req, res) => {
 
 // publish course
 exports.updateCourseStatus = async (req, res) => {
-    try {
-        const { courseId } = req.params;
-        if (!courseId) {
-            return res.status(404).json({
-                success: false,
-                message: `Please enter CourseId`
-            })
-        }
+  try {
+    const { courseId } = req.params;
+    const { status } = req.body;
 
-        const existingCourse = await Course.findById(courseId);
-
-        if (!existingCourse) {
-            return res.status(404).json({
-                success: false,
-                message: "Course Not Found."
-            })
-        };
-
-        if (existingCourse.status === "Published") {
-            return res.status(400).json({
-                success: false,
-                message: `Course is already Published.`
-
-            })
-        }
-
-        existingCourse.status = "Published";
-
-        await existingCourse.save();
-
-        return res.status(200).json({
-            success: true,
-            message: `Course Published Successfully`,
-            data: existingCourse
-        })
-
-
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message,
-            message: "Error while while publishing.."
-        });
+    if (!courseId) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide courseId",
+      });
     }
-}
+
+    if (!["Published", "Draft"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid status. Allowed values are "Published" or "Draft".',
+      });
+    }
+
+    const existingCourse = await Course.findById(courseId);
+
+    if (!existingCourse) {
+      return res.status(404).json({
+        success: false,
+        message: "Course not found.",
+      });
+    }
+
+    if (existingCourse.status === status) {
+      return res.status(400).json({
+        success: false,
+        message: `Course is already ${status}.`,
+      });
+    }
+
+    existingCourse.status = status;
+    await existingCourse.save();
+
+    return res.status(200).json({
+      success: true,
+      message: `Course ${status === "Published" ? "published" : "saved as draft"} successfully.`,
+      data: existingCourse,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      message: "Error while updating course status.",
+    });
+  }
+};
 
 
 
@@ -418,6 +423,13 @@ exports.editSection = async (req, res) => {
 
         const course = await Course.findById(courseId);
 
+        if (!course) {
+            return res.status(404).json({
+                success: false,
+                message: "Course not found."
+            });
+        }
+
         const section = await SECTION.findById(sectionId);
 
         if (!section) {
@@ -490,7 +502,8 @@ exports.editSubSection = async (req, res) => {
         if (req.file) {
 
             await cloudinary.uploader.destroy(
-                subSection.videoUrl.public_id
+                subSection.videoUrl.public_id,
+                "video"
             );
 
             const uploadedVideo =
@@ -643,7 +656,6 @@ exports.deleteSection = async (req, res) => {
         if (!section) {
             return res.status(404).json({
                 success: false,
-                error: error.message,
                 message: "Section Not Found.."
             })
         }
@@ -681,3 +693,55 @@ exports.deleteSection = async (req, res) => {
 }
 
 // delete Subsection
+
+exports.deleteSubSection = async (req, res) => {
+    try {
+
+        const { subSectionId } = req.params;
+
+        console.log("subsection", subSectionId);
+
+        if (!subSectionId) {
+            return res.status(404).json({
+                success: false,
+                message: `subSectionId Id is not present...`
+            })
+        }
+
+        const subSection = await SUBSECTION.findById(subSectionId);
+
+        if (!subSection) {
+            return res.status(404).json({
+                success: false,
+                message: `SubSection Not found`
+            })
+        }
+
+        // Delete from cloudinary first 
+        await deleteFromCloudinary(
+            subSection.videoUrl.public_id,
+            "video"
+        );
+
+        // Now delete from mongodb
+        await SUBSECTION.findByIdAndDelete(subSectionId);
+
+
+
+
+        return res.status(200).json({
+            success: true,
+            message: `Subsection deleted Successfully...`
+        })
+
+
+
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: error.message,
+            message: "Error while deleting Subsection"
+        })
+    }
+}

@@ -68,7 +68,7 @@ const Login = () => {
     setRole(newRole);
     setFormData((prev) => ({
       ...prev,
-      role: newRole,
+      role: newRole.toLowerCase().trim(),
     }));
   };
 

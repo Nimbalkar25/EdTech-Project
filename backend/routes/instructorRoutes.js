@@ -11,7 +11,8 @@ const { createCourse,
     editCourse,
     editSection,
     editSubSection,
-    deleteSection
+    deleteSection,
+    deleteSubSection
 
 } = require("../controllers/instructorController");
 
@@ -39,5 +40,6 @@ router.put("/course/:courseId/editSubSection/:subSectionId", isAuthenticated, is
 // delete course and there section
 router.delete("/course/deleteCourse/:courseId", isAuthenticated, isInstructor, deleteCourse);
 router.delete("/course/deleteSection/:sectionId", isAuthenticated, isInstructor, deleteSection);
+router.delete("/course/deleteSubSection/:subSectionId", isAuthenticated, isInstructor, deleteSubSection);
 
 module.exports = router;

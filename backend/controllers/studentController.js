@@ -249,3 +249,49 @@ exports.updateCourseProgress = async (req, res) => {
         })
     }
 }
+
+
+
+exports.getCourseProgress = async (req, res) => {
+    try {
+        const studentId = req.user.id;
+        const { courseId } = req.params;
+
+        if (!studentId) {
+            return res.status(401).json({
+                success: false,
+                message: "Student ID not found. Please login again.",
+            });
+        }
+
+        if (!courseId) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid courseId.",
+            });
+        }
+
+        const courseProgress = await CourseProgress.findOne({
+            student: studentId,
+            course: courseId,
+        }).lean();
+
+        const lectureProgress = courseProgress?.lectureProgress || [];
+        const completedVideos = lectureProgress
+            .filter((item) => item.completed)
+            .map((item) => item.subSection);
+
+        return res.status(200).json({
+            success: true,
+            message: "Course progress fetched successfully.",
+            completedVideos,
+            lectureProgress,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Something went wrong while fetching course progress.",
+            error: error.message,
+        });
+    }
+};

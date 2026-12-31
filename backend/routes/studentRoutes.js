@@ -6,6 +6,7 @@ const {
   getEnrolledCourseForStudent,
   removeCourse,
   updateCourseProgress,
+  getCourseProgress,
 } = require("../controllers/studentController");
 
 const router = express.Router();
@@ -37,5 +38,6 @@ const getCoursesLimiter = slidingWindowLimiter({
 router.get("/getEnrolledCourses", isAuthenticated, isStudent, getCoursesLimiter, getEnrolledCourseForStudent);
 router.delete("/removeCourse", isAuthenticated, isStudent, removeCourseLimiter, removeCourse);
 router.put("/course/progress", isAuthenticated, isStudent, progressLimiter, updateCourseProgress);
+router.get("/course/progress/:courseId", isAuthenticated, isStudent, progressLimiter, getCourseProgress);
 
 module.exports = router;
